@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride Booking Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 400px;
+            width: 100%;
+            transition: all 0.5s ease;
+        }
+
+        .page {
+            display: none;
+            padding: 40px 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .option-card {
+            background: #f8f9ff;
+            border: 2px solid #e1e5ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .option-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .option-card.selected .price {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .distance {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            font-size: 20px;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #e1e1e1;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .payment-option:hover, .payment-option.selected {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        .payment-details h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .payment-details p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .selected-info {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .ride-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .success-message {
+            text-align: center;
+            color: #28a745;
+            font-size: 20px;
+            padding: 40px;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .page {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Registration -->
+        <div class="page active" id="registerPage">
+            <h1>🚗 Quick Ride</h1>
+            <div class="input-group">
+                <label>📱 Phone Number</label>
+                <input type="tel" id="phoneNumber" placeholder="Enter your phone number" maxlength="10">
+            </div>
+            <button class="btn" onclick="nextPage(1)">Continue</button>
+        </div>
+
+        <!-- Page 2: Distance Options -->
+        <div class="page" id="distancePage">
+            <h1>Choose Your Ride</h1>
+            <div class="option-card" onclick="selectOption(1, '500m', 5)">
+                <div class="distance">500 meters</div>
+                <div class="price">₹5</div>
+            </div>
+            <div class="option-card" onclick="selectOption(2, '1.5km', 20)">
+                <div class="distance">1.5 KM</div>
+                <div class="price">₹20</div>
+            </div>
+            <div class="option-card" onclick="selectOption(3, '3km', 50)">
+                <div class="distance">3 KM</div>
+                <div class="price">₹50</div>
+            </div>
+            <button class="btn" id="continueBtn2" disabled onclick="nextPage(2)">Continue</button>
+            <button class="btn back-btn" onclick="prevPage()">← Back</button>
+        </div>
+
+        <!-- Page 3: Payment -->
+        <div class="page" id="paymentPage">
+            <h1>Payment Method</h1>
+            <div class="selected-info">
+                <div class="ride-details">
+                    <span>📏 Distance:</span>
+                    <span id="selectedDistance">-</span>
+                </div>
+                <div class="ride-details">
+                    <span>📱 Phone:</span>
+                    <span id="selectedPhone">-</span>
+                </div>
+                <div style="border-top: 1px solid #ddd; padding-top: 15px;">
+                    <div class="ride-details">
+                        <span style="font-weight: bold; font-size: 18px;">Total:</span>
+                        <span class="total-amount" id="selectedAmount">₹0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-option" onclick="selectPayment('upi')">
+                <div class="payment-icon">UPI</div>
+                <div class="payment-details">
+                    <h3>UPI Payment</h3>
+                    <p>Pay using PhonePe, Google Pay, Paytm</p>
+                </div>
+            </div>
+            <div class="payment-option" onclick="selectPayment('qr')">
+                <div class="payment-icon">QR</div>
+                <div class="payment-details">
+                    <h3>QR Code</h3>
+                    <p>Scan QR code with any UPI app</p>
+                </div>
+            </div>
+
+            <button class="btn" id="payBtn" onclick="processPayment()" disabled>Pay Now</button>
+            <button class="btn back-btn" onclick="prevPage()">← Back</button>
+        </div>
+
+        <!-- Page 4: Success -->
+        <div class="page" id="successPage">
+            <div class="success-message">
+                ✅ <br><br>
+                <h1>Payment Successful!</h1>
+                <p>Your ride has been booked successfully.</p>
+                <p>Driver will contact you shortly on <span id="finalPhone"></span></p>
+                <button class="btn" onclick="location.reload()">Book Another Ride</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedOption = null;
+        let selectedPayment = null;
+        let rideDetails = {};
+
+        // Phone number validation
+        document.getElementById('phoneNumber').addEventListener('input', function() {
+            const phone = this.value;
+            const btn = document.querySelector('#registerPage .btn');
+            const isValid = /^\d{10}$/.test(phone);
+            btn.disabled = !isValid;
+            if (isValid) {
+                rideDetails.phone = phone;
+            }
+        });
+
+        function nextPage(currentPage) {
+            const pages = ['registerPage', 'distancePage', 'paymentPage', 'successPage'];
+            const currentIndex = currentPage - 1;
+            
+            document.getElementById(pages[currentIndex]).classList.remove('active');
+            document.getElementById(pages[currentIndex + 1]).classList.add('active');
+            
+            if (currentPage === 2) {
+                updatePaymentPage();
+            }
+        }
+
+        function prevPage() {
+            const pages = ['registerPage', 'distancePage', 'paymentPage'];
+            const activePage = document.querySelector('.page.active');
+            const currentIndex = pages.indexOf(activePage.id);
+            
+            if (currentIndex > 0) {
+                activePage.classList.remove('active');
+                document.getElementById(pages[currentIndex - 1]).classList.add('active');
+            }
+        }
+
+        function selectOption(id, distance, amount) {
+            selectedOption = id;
+            rideDetails.distance = distance;
+            rideDetails.amount = amount;
+            
+            // Remove selected class from all cards
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked card
+            event.currentTarget.classList.add('selected');
+            
+            // Enable continue button
+            document.getElementById('continueBtn2').disabled = false;
+        }
+
+        function updatePaymentPage() {
+            document.getElementById('selectedDistance').textContent = rideDetails.distance;
+            document.getElementById('selectedPhone').textContent = rideDetails.phone;
+            document.getElementById('selectedAmount').textContent = `₹${rideDetails.amount}`;
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            
+            // Remove selected class from all payment options
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            event.currentTarget.classList.add('selected');
+            
+            // Enable pay button
+            document.getElementById('payBtn').disabled = false;
+        }
+
+        function processPayment() {
+            if (selectedPayment) {
+                // Simulate payment processing
+                document.getElementById('payBtn').innerHTML = 'Processing...';
+                document.getElementById('payBtn').disabled = true;
+                
+                setTimeout(() => {
+                    document.getElementById('finalPhone').textContent = rideDetails.phone;
+                    nextPage(3);
+                }, 2000);
+            }
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activePage = document.querySelector('.page.active');
+                if (activePage.id === 'registerPage') {
+                    const btn = document.querySelector('#registerPage .btn');
+                    if (!btn.disabled) nextPage(1);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
